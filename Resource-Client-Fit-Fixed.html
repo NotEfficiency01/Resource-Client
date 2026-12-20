@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#100f18">
+<title>Resource Client</title>
+<style>
+:root{color-scheme:dark;--bg:#100f18;--panel:#1b1927;--line:#393448;--text:#f5f2ff;--muted:#aaa4bd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text)}
+button,a{-webkit-tap-highlight-color:transparent;outline:0}
+button:focus,button:active,a:focus,a:active{outline:0;box-shadow:none}
+#screen{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 52% 32%,#302641 0,#171421 48%,#100f18 100%)}
+.app{width:100%;height:100%;padding:clamp(9px,1.5vw,18px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.2vw,14px);overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;font-weight:850;letter-spacing:.3px;font-size:clamp(15px,1.8vw,23px);white-space:nowrap}
+.logo{width:clamp(29px,3vw,36px);height:clamp(29px,3vw,36px);border-radius:10px;background:linear-gradient(135deg,#b49aff,#7653c8);display:grid;place-items:center;color:#171222;font-weight:1000}
+.topright{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:clamp(9px,1vw,12px);white-space:nowrap}
+.pill{background:#211e2e;border:1px solid var(--line);border-radius:99px;padding:7px 10px}
+.avatar{width:29px;height:29px;border-radius:50%;background:linear-gradient(135deg,#d7c4ff,#7656aa);border:2px solid #62517c;flex:none}
+.main{display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.35fr) minmax(0,.78fr);gap:clamp(8px,1.3vw,16px);min-height:0;min-width:0}
+.categories{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(7px,1vw,12px);min-height:0;min-width:0}
+.tile{position:relative;overflow:hidden;border:1px solid #49405d;border-radius:clamp(12px,1.6vw,18px);background:#211d2e;min-height:0;min-width:0;display:flex;align-items:flex-end;text-align:left;color:white;text-decoration:none;cursor:pointer;isolation:isolate}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,8,16,.92),rgba(10,8,16,.08) 78%);z-index:-1}
+.label{padding:clamp(8px,1.2vw,15px);width:100%;min-width:0}
+.label strong{display:block;font-size:clamp(13px,1.5vw,19px);line-height:1.15}
+.label small{display:block;color:#d4cde2;font-size:clamp(9px,.95vw,11px);margin-top:3px}
+.center{border:1px solid var(--line);border-radius:clamp(13px,1.7vw,20px);background:linear-gradient(160deg,rgba(61,48,82,.72),rgba(24,21,34,.88));position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:0;min-width:0}
+.center-art{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:.94}
+.center-art img{width:100%;height:100%;object-fit:contain;object-position:center center;filter:drop-shadow(0 10px 20px #090711)}
+.center-top{position:relative;z-index:1;display:flex;justify-content:space-between;gap:5px;padding:clamp(8px,1.2vw,14px)}
+.tag{font-size:clamp(8px,.9vw,11px);color:#e4d9ff;background:#292238df;border:1px solid #504365;border-radius:99px;padding:6px 9px;white-space:nowrap}
+.center-bottom{position:relative;z-index:1;padding:clamp(10px,1.4vw,18px);background:linear-gradient(0deg,#15121fee,transparent)}
+.center-bottom h1{font-size:clamp(19px,2.6vw,34px);margin:0 0 4px;line-height:1.1}
+.center-bottom p{font-size:clamp(9px,1vw,12px);color:var(--muted);margin:0}
+.side{display:flex;flex-direction:column;gap:clamp(7px,1vw,12px);min-height:0;min-width:0;overflow:hidden}
+.panel{border:1px solid var(--line);background:#1b1927e8;border-radius:14px;padding:clamp(9px,1.2vw,14px);min-width:0}
+.panel h3{font-size:clamp(11px,1.2vw,14px);margin:0 0 8px}
+.friend{display:flex;align-items:center;gap:8px;margin:8px 0;color:#d9d4e5;font-size:clamp(9px,1vw,12px);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#69d69b;flex:none}
+.discord{display:flex;align-items:center;gap:9px}
+.discord img{width:clamp(30px,4vw,45px);height:clamp(30px,4vw,45px);border-radius:10px;object-fit:contain;background:#5865f2;padding:7px}
+.discord p{font-size:clamp(8px,.9vw,11px);color:var(--muted);margin:3px 0 0}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:14px;background:#1b1927;padding:8px 11px;min-width:0}
+.instance{display:flex;align-items:center;gap:9px;min-width:0}
+.grass{width:31px;height:31px;border-radius:8px;background:linear-gradient(135deg,#7fbd52 0 35%,#865b3b 36%);border:1px solid #a4c67b;flex:none}
+.instance b{font-size:clamp(10px,1.1vw,13px);display:block;white-space:nowrap}.instance small{color:var(--muted);font-size:clamp(8px,.85vw,10px);white-space:nowrap}
+.play{border:0;border-radius:10px;background:linear-gradient(135deg,#b59aff,#8965df);color:#171020;font-weight:900;padding:10px clamp(18px,3vw,28px);font-size:clamp(11px,1.2vw,14px);cursor:pointer;white-space:nowrap}
+.play:active{filter:brightness(.92)}
+@media (orientation:portrait){
+ #screen{width:100dvh;height:100vw;left:100vw;top:0;right:auto;bottom:auto;transform:rotate(90deg);transform-origin:top left}
+}
+@media (max-height:480px){
+ .app{padding:8px;gap:7px}
+ .main{gap:8px}
+ .categories{gap:7px}
+ .panel{padding:8px}
+ .friend{margin:6px 0}
+ .bottom{padding:6px 9px}
+ .grass{width:27px;height:27px}
+}
+@media (max-width:650px) and (orientation:landscape){
+ .main{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr)}
+ .side{display:none}
+}
+</style>
+</head>
+<body>
+<div id="screen">
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">R</div> RESOURCE CLIENT</div>
+ <div class="topright"><span class="pill">◈ 250 Coins</span><span class="pill">✦ 40 Shards</span><div class="avatar" title="Profile"></div><span class="pill">⚙</span></div>
+</header>
+<main class="main">
+ <nav class="categories" aria-label="Categories">
+  <a class="tile" href="#" onclick="openPanel('Shop');return false"><img src="https://www.millida.net/launcher-app/v2/lobby-purple-en.webp" alt="Shop artwork" style="object-position:17% 45%"><span class="label"><strong>Shop</strong><small>Browse cosmetics and items</small></span></a>
+  <a class="tile" href="#" onclick="openPanel('My Skin');return false"><img src="https://www.millida.net/hub/launcher-render.webp" alt="Skin artwork" style="object-position:50% 50%"><span class="label"><strong>My Skin</strong><small>Manage your character</small></span></a>
+  <a class="tile" href="#" onclick="openPanel('Friends');return false"><img src="https://www.millida.net/launcher-app/v2/friends-en.webp" alt="Friends artwork" style="object-position:50% 50%"><span class="label"><strong>Friends</strong><small>See who's online</small></span></a>
+ </nav>
+ <section class="center"><div class="center-art"><img src="https://www.millida.net/hub/launcher-render.webp" alt="Minecraft character"></div><div class="center-top"><span class="tag">JAVA EDITION</span><span class="tag">LOCAL PROFILE</span></div><div class="center-bottom"><h1>Ready to play?</h1><p>Your Minecraft setup, all in one place.</p></div></section>
+ <aside class="side">
+  <section class="panel"><h3>Online friends · 2</h3><div class="friend"><span class="dot"></span> PixelCrafter</div><div class="friend"><span class="dot"></span> EnderNova</div><div class="friend" style="color:#8d879d">+ View all friends</div></section>
+  <section class="panel discord"><img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/discord.svg" alt="Discord"><div><h3 style="margin:0">Community</h3><p>Join the Resource Client Discord</p></div></section>
+  <section class="panel"><h3>Quick setup</h3><div class="friend">Version <b style="margin-left:auto">1.21.x</b></div><div class="friend">Loader <b style="margin-left:auto">Fabric</b></div><div class="friend">Runtime <b style="margin-left:auto">Java 21</b></div></section>
+ </aside>
+</main>
+<footer class="bottom"><div class="instance"><div class="grass"></div><div><b>My Minecraft Instance</b><small>Fabric · 1.21.x · Java 21</small></div></div><button class="play" onclick="alert('A native Minecraft runtime is required. A browser HTML page cannot launch Minecraft by itself.')">▶ PLAY</button></footer>
+</div>
+</div>
+<script>function openPanel(name){alert(name+' panel selected. Connect the native Resource Client app to enable full functionality.')}</script>
+</body>
+</html>
